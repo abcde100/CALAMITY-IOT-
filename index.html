@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Calamity Monitor Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .gauge {
+      width: 120px;
+      height: 120px;
+    }
+    .gauge circle.track {
+      stroke: #e5e7eb;
+    }
+    .gauge circle {
+      transition: stroke-dasharray 0.8s ease, stroke 0.8s ease;
+    }
+  </style>
+</head>
+<body class="antialiased bg-gray-50 text-slate-900 dark:bg-slate-900 dark:text-slate-100">
+  <div class="min-h-screen flex">
+    <!-- Sidebar -->
+    <aside class="w-20 bg-white/70 dark:bg-slate-800/70 backdrop-blur p-4 flex flex-col items-center gap-4">
+      <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-indigo-600 to-purple-600 flex items-center justify-center text-white font-bold">CM</div>
+      <nav class="flex-1 flex flex-col items-center gap-3 mt-4">
+        <button class="p-2 rounded-lg hover:bg-slate-200/40 dark:hover:bg-slate-700/40">🏠</button>
+        <button class="p-2 rounded-lg hover:bg-slate-200/40 dark:hover:bg-slate-700/40">📊</button>
+        <button class="p-2 rounded-lg hover:bg-slate-200/40 dark:hover:bg-slate-700/40">⚙️</button>
+      </nav>
+      <div class="mt-auto">
+        <button id="themeToggle" class="w-10 h-10 rounded-lg bg-slate-200 dark:bg-slate-700 flex items-center justify-center">
+          🌞
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="flex-1 p-8">
+      <header class="flex items-center justify-between mb-6">
+        <div>
+          <h1 class="text-3xl font-semibold">Calamity Monitor Dashboard</h1>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Real-time Environmental and Calamity Detection</p>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="text-sm text-slate-500 dark:text-slate-400">Last update: <span id="lastUpdate">--</span></div>
+          <button class="px-4 py-2 rounded bg-indigo-600 text-white hover:bg-indigo-700">Acknowledge Alerts</button>
+        </div>
+      </header>
+
+      <!-- Grid -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        
+        <!-- Air Quality -->
+        <article class="rounded-2xl p-6 bg-white shadow-md dark:bg-slate-800">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-medium">🌫️ Air Quality</h3>
+            <span class="text-sm text-slate-400" id="aqStatus">--</span>
+          </div>
+          <div class="flex items-center gap-4">
+            <svg class="gauge" viewBox="0 0 36 36">
+              <circle class="track" cx="18" cy="18" r="15" fill="none" stroke-width="4"></circle>
+              <circle id="aqCircle" cx="18" cy="18" r="15" fill="none" stroke-width="4" stroke-linecap="round"
+                      transform="rotate(-90 18 18)"></circle>
+              <text id="aqText" x="18" y="20" text-anchor="middle" font-size="6" fill="currentColor">--</text>
+            </svg>
+            <div class="flex-1">
+              <div class="text-2xl font-semibold" id="aqValue">--</div>
+              <div class="mt-3 w-full bg-slate-100 dark:bg-slate-700 rounded-full h-2 overflow-hidden">
+                <div id="aqMini" class="h-2 rounded-full bg-yellow-400 w-1/2 transition-all"></div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Humidity -->
+        <article class="rounded-2xl p-6 bg-white shadow-md dark:bg-slate-800">
+          <h3 class="text-lg font-medium mb-4">💧 Humidity</h3>
+          <div class="flex items-center gap-4">
+            <svg class="gauge" viewBox="0 0 36 36">
+              <circle class="track" cx="18" cy="18" r="15" fill="none" stroke-width="4"></circle>
+              <circle id="humCircle" cx="18" cy="18" r="15" fill="none" stroke-width="4" stroke-linecap="round"
+                      transform="rotate(-90 18 18)"></circle>
+              <text id="humText" x="18" y="20" text-anchor="middle" font-size="6" fill="currentColor">--%</text>
+            </svg>
+            <div>
+              <div class="text-2xl font-semibold" id="humValue">--%</div>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Ideal: 30–60%</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Temperature -->
+        <article class="rounded-2xl p-6 bg-white shadow-md dark:bg-slate-800">
+          <h3 class="text-lg font-medium mb-4">🌡️ Temperature</h3>
+          <div class="flex items-center gap-4">
+            <svg class="gauge" viewBox="0 0 36 36">
+              <circle class="track" cx="18" cy="18" r="15" fill="none" stroke-width="4"></circle>
+              <circle id="tempCircle" cx="18" cy="18" r="15" fill="none" stroke-width="4" stroke-linecap="round"
+                      transform="rotate(-90 18 18)"></circle>
+              <text id="tempText" x="18" y="20" text-anchor="middle" font-size="6" fill="currentColor">--°C</text>
+            </svg>
+            <div>
+              <div class="text-2xl font-semibold" id="tempValue">--°C</div>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Alert > 35°C</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Water Level -->
+        <article class="rounded-2xl p-6 bg-white shadow-md dark:bg-slate-800">
+          <h3 class="text-lg font-medium mb-4">🌊 Water Level</h3>
+          <div class="flex items-center gap-4">
+            <svg class="gauge" viewBox="0 0 36 36">
+              <circle class="track" cx="18" cy="18" r="15" fill="none" stroke-width="4"></circle>
+              <circle id="waterCircle" cx="18" cy="18" r="15" fill="none" stroke-width="4" stroke-linecap="round"
+                      transform="rotate(-90 18 18)"></circle>
+              <text id="waterText" x="18" y="20" text-anchor="middle" font-size="6" fill="currentColor">--m</text>
+            </svg>
+            <div>
+              <div class="text-2xl font-semibold" id="waterValue">-- m</div>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Critical: 2.0m</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Rainfall -->
+        <article class="rounded-2xl p-6 bg-white shadow-md dark:bg-slate-800">
+          <h3 class="text-lg font-medium mb-4">☔ Rainfall</h3>
+          <div class="flex items-center gap-4">
+            <svg class="gauge" viewBox="0 0 36 36">
+              <circle class="track" cx="18" cy="18" r="15" fill="none" stroke-width="4"></circle>
+              <circle id="rainCircle" cx="18" cy="18" r="15" fill="none" stroke-width="4" stroke-linecap="round"
+                      transform="rotate(-90 18 18)"></circle>
+              <text id="rainText" x="18" y="20" text-anchor="middle" font-size="6" fill="currentColor">--</text>
+            </svg>
+            <div>
+              <div class="text-2xl font-semibold" id="rainValue">-- mm</div>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Per hour</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Seismic -->
+        <article class="rounded-2xl p-6 bg-white shadow-md dark:bg-slate-800">
+          <h3 class="text-lg font-medium mb-4">🏠 Seismic Activity</h3>
+          <div class="flex items-center gap-4">
+            <svg class="gauge" viewBox="0 0 36 36">
+              <circle class="track" cx="18" cy="18" r="15" fill="none" stroke-width="4"></circle>
+              <circle id="eqCircle" cx="18" cy="18" r="15" fill="none" stroke-width="4" stroke-linecap="round"
+                      transform="rotate(-90 18 18)"></circle>
+              <text id="eqText" x="18" y="20" text-anchor="middle" font-size="6" fill="currentColor">--</text>
+            </svg>
+            <div>
+              <div class="text-2xl font-semibold" id="eqValue">--</div>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Last 1 min</p>
+            </div>
+          </div>
+        </article>
+
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // === Theme Toggle ===
+    const body = document.body;
+    const themeToggle = document.getElementById('themeToggle');
+    function setTheme(dark) {
+      if (dark) {
+        body.classList.add('dark');
+        themeToggle.textContent = '🌙';
+        localStorage.theme = 'dark';
+      } else {
+        body.classList.remove('dark');
+        themeToggle.textContent = '🌞';
+        localStorage.theme = 'light';
+      }
+    }
+    setTheme(localStorage.theme === 'dark');
+    themeToggle.addEventListener('click', () => setTheme(!body.classList.contains('dark')));
+
+    // === Circle Draw Helper ===
+    function setCircle(el, percent, color) {
+      const r = el.r.baseVal.value;
+      const c = 2 * Math.PI * r;
+      const p = Math.min(100, Math.max(0, percent));
+      el.style.stroke = color;
+      el.style.strokeDasharray = `${(p / 100) * c} ${c}`;
+    }
+
+    // === Update Data Function ===
+    function updateSensors() {
+      const now = new Date();
+      document.getElementById('lastUpdate').textContent = now.toLocaleTimeString();
+
+      // Randomized demo values
+      const aq = Math.floor(Math.random() * 150);
+      const hum = Math.floor(Math.random() * 100);
+      const temp = (25 + Math.random() * 15).toFixed(1);
+      const water = (Math.random() * 2.5).toFixed(2);
+      const rain = (Math.random() * 100).toFixed(0);
+      const eq = (Math.random() * 0.05).toFixed(3);
+
+      // Air Quality
+      document.getElementById('aqValue').textContent = aq;
+      document.getElementById('aqText').textContent = aq;
+      document.getElementById('aqMini').style.width = aq + '%';
+      setCircle(document.getElementById('aqCircle'), aq / 2, '#f59e0b');
+      document.getElementById('aqStatus').textContent = aq > 100 ? 'Unhealthy' : 'Good';
+
+      // Humidity
+      document.getElementById('humValue').textContent = hum + '%';
+      document.getElementById('humText').textContent = hum + '%';
+      setCircle(document.getElementById('humCircle'), hum, '#3b82f6');
+
+      // Temperature
+      document.getElementById('tempValue').textContent = temp + '°C';
+      document.getElementById('tempText').textContent = temp + '°C';
+      setCircle(document.getElementById('tempCircle'), temp * 2.5, '#fb923c');
+
+      // Water Level
+      document.getElementById('waterValue').textContent = water + ' m';
+      document.getElementById('waterText').textContent = water + 'm';
+      setCircle(document.getElementById('waterCircle'), water * 40, '#10b981');
+
+      // Rainfall
+      document.getElementById('rainValue').textContent = rain + ' mm';
+      document.getElementById('rainText').textContent = rain;
+      setCircle(document.getElementById('rainCircle'), rain, '#06b6d4');
+
+      // Seismic
+      document.getElementById('eqValue').textContent = eq;
+      document.getElementById('eqText').textContent = eq;
+      setCircle(document.getElementById('eqCircle'), eq * 2000, '#ef4444');
+    }
+
+    updateSensors();
+    setInterval(updateSensors, 4000);
+  </script>
+</body>
+</html>
